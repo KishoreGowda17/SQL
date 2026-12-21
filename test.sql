@@ -1,3 +1,3 @@
 
 SELECT *
-FROM   Teachers;
+FROM   teachers where deptid is null
