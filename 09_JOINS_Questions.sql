@@ -96,30 +96,58 @@ WHERE  s.StudentId IS NULL;
 SELECT   d.DeptName,
          COUNT(s.studentId) AS StudentCount
 FROM     Departments AS d
-         LEFT JOIN
+         LEFT OUTER JOIN
          Students AS s
          ON d.DeptId = s.DeptId
 GROUP BY d.DeptName
 ORDER BY StudentCount DESC;
 
-
 -- Q9. [Complex] Show the number of students in EVERY department (DeptCode and StudentCount), including departments
 --     that have no students, which must show 0. Why must you use COUNT(s.StudentId) and not COUNT(*)?
 --     Tables: Departments, Students
-
+Select d.DeptCode,
+       COUNT(s.StudentId) AS StudentCount
+FROM   Departments AS d
+       LEFT OUTER JOIN
+       Students AS s
+       ON d.DeptId = s.DeptId
+GROUP BY d.DeptCode
+ORDER BY StudentCount DESC;
 
 -- Q10. [Complex] For every department, list its Active students (DeptCode, FirstName). Departments with no Active
 --      students must still appear. First put Status = 'Active' in the WHERE clause, then move it into the
 --      ON clause. Which version is correct, and why does the other one lose departments?
 --      Tables: Departments, Students
+
+       Select d.DeptCode,
+              s.FirstName
+       FROM   Departments AS d
+              LEFT OUTER JOIN
+              Students AS s
+              ON d.DeptId = s.DeptId
+              AND s.Status = 'Active'
+
 -- Q11. [Complex] Show all teachers and all departments in one result: teacher FirstName and DeptCode.
 --      Include teachers who have no department AND departments that have no teacher .
 --      Which rows have NULLs, and why?
 --      Tables: Departments, Teachers
+       select t.FirstName,
+       d.DeptCode
+       from teachers as t
+       full join
+       departments as d
+       on t.DeptId = d.DeptId;    
+
+       
 -- Q12. [Complex] The sports committee is planning an inter-department cricket league where every department plays
 --      every other department exactly once. List all the matches as Team1 and Team2 (DeptCode).
 --      How many matches are there? (Hint: CROSS JOIN the Departments table with itself.)
 --      Table: Departments
+       SELECT d1.DeptCode AS Team1,
+              d2.DeptCode AS Team2
+              FROM Departments AS d1
+              CROSS JOIN Departments AS d2 
+              WHERE d1.DeptCode < d2.DeptCode
 /* ---------------------------------------------------------------------
    HOMEWORK
    --------------------------------------------------------------------- */
