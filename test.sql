@@ -1,3 +1,4 @@
-
-SELECT *
-FROM   teachers where deptid is null
+-- select * from students
+select * from 
+teachers
+select * from Departments
