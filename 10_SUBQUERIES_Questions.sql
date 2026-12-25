@@ -126,6 +126,13 @@ WHERE  dc.StudentCount > (SELECT AVG(1.0 * dc2.StudentCount)
 --      count how many DISTINCT salaries are higher than theirs (correlated subquery).
 --      The 3rd highest has exactly 2 higher salaries. Show FirstName and Salary.
 --      Table: Teachers
+SELECT FirstName,
+       Salary
+FROM   Teachers AS t1
+WHERE  (SELECT COUNT(DISTINCT t2.Salary)
+        FROM   Teachers AS t2
+        WHERE  t2.Salary > t1.Salary) = 4;
+
 /* ---------------------------------------------------------------------
    HOMEWORK
    --------------------------------------------------------------------- */
