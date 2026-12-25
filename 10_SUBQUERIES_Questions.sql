@@ -26,14 +26,15 @@ FROM   Teachers
 WHERE  salary = (SELECT Max(Salary)
                  FROM   Teachers);
 
-
 -- Q3. [Simple] Show the FirstName and DeptId of the students whose department is in Block A.
 --     Use IN with a subquery on Departments (no JOIN).
 --     Tables: Departments, Students
-   Select FirstName, DeptId 
-   From Students
-   Where DeptId IN
-   (select DeptId from Departments where Block = 'A')
+SELECT FirstName,
+       DeptId
+FROM   Students
+WHERE  DeptId IN (SELECT DeptId
+                  FROM   Departments
+                  WHERE  Block = 'A');
 
 -- Q4. [Simple] Show the FirstName of the students who have the same mentor as student 1001 (Faizan).
 --     Don't include Faizan himself.
@@ -43,28 +44,84 @@ WHERE  salary = (SELECT Max(Salary)
 --     Why does it return 0 rows? Fix it in two ways: with IS NOT NULL inside the subquery,
 --     and with NOT EXISTS.
 --     Tables: Students, Teachers
+SELECT DISTINCT FirstName
+FROM   Teachers
+WHERE  TeacherID NOT IN (SELECT DISTINCT MentorID
+                         FROM   students
+                         WHERE  MentorID IS NOT NULL);
+
 -- Q6. [Medium] Which departments have at least one teacher with more than 20 years of experience?
 --     Show DeptCode and DeptName. Use EXISTS.
 --     Tables: Departments, Teachers
+SELECT DeptCode,
+       DeptId
+FROM   Departments AS d
+WHERE  EXISTS (SELECT *
+               FROM   Teachers AS t
+               WHERE  t.DeptId = d.DeptId
+                      AND t.ExperienceYears > 20);
+
 -- Q7. [Medium] Show every department's DeptName and how many students it has (StudentCount), using a
 --     subquery inside the SELECT list (no JOIN, no GROUP BY). Departments with no students must show 0.
 --     Tables: Departments, Students
+SELECT DeptName,
+       (SELECT COUNT(*)
+        FROM   Students AS s
+        WHERE  s.DeptId = d.DeptId) AS StudentCount
+FROM   Departments AS d;
+
 -- Q8. [Medium] Find the second-highest teacher salary (SecondHighest) using MAX and a subquery.
 --     No TOP, no OFFSET.
 --     Table: Teachers
+SELECT MAX(Salary)
+FROM   teachers
+WHERE  Salary < (SELECT MAX(Salary)
+                 FROM   teachers
+                 WHERE  Salary < (SELECT MAX(Salary)
+                                  FROM   teachers));
+
 -- Q9. [Complex] Show the teachers who earn more than the average salary of their OWN department:
 --     FirstName, DeptId and Salary. (Hint: correlated subquery.) What happens to the teachers
 --     who have no department?
 --     Table: Teachers
+SELECT FirstName,
+       DeptId,
+       Salary
+FROM   Teachers AS t
+WHERE  Salary > (SELECT AVG(Salary)
+                 FROM   Teachers AS t2
+                 WHERE  t2.deptId = t.deptID);
+
 -- Q10. [Complex] Which departments have an average student CGPA higher than the college's overall average CGPA?
 --      Show DeptName and AvgCGPA, best first.
 --      Tables: Departments, Students
+SELECT   deptid,
+         Avg(cgpa)
+FROM     students
+GROUP BY DeptId
+HAVING   AVG(CGPA) > (SELECT avg(CGPA) AS avgCGPA
+                      FROM   students);
+
 -- Q11. [Complex] Which departments have more students than the average department?
 --      Step 1: write a query that counts students per department.
 --      Step 2: use it as a derived table (subquery in FROM) to get the average of those counts.
 --      Step 3: show DeptId and StudentCount for the departments above that average.
 --      (Count only departments that have students. Watch out for the INT average trap.)
 --      Table: Students
+SELECT dc.DeptId,
+       dc.StudentCount
+FROM   (SELECT   DeptId,
+                 COUNT(*) AS StudentCount
+        FROM     Students
+        WHERE    DeptId IS NOT NULL
+        GROUP BY DeptId) AS dc
+WHERE  dc.StudentCount > (SELECT AVG(1.0 * dc2.StudentCount)
+                          FROM   (SELECT   DeptId,
+                                           COUNT(*) AS StudentCount
+                                  FROM     Students
+                                  WHERE    DeptId IS NOT NULL
+                                  GROUP BY DeptId) AS dc2);
+
 -- Q12. [Complex] Find the teacher(s) with the 3rd-highest salary without TOP or OFFSET. For each teacher,
 --      count how many DISTINCT salaries are higher than theirs (correlated subquery).
 --      The 3rd highest has exactly 2 higher salaries. Show FirstName and Salary.
